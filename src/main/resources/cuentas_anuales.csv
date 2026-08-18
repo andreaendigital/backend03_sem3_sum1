@@ -1,0 +1,10 @@
+cuenta_id,fecha_transaccion,monto,descripcion
+101,2024-01-01,1000,Ingreso mensual
+101,2024-03-15,-500,Retiro parcial
+102,2024-05-22,1500,Ingreso mensual
+103,2024-07-10,2000,Ingreso mensual
+104,2024-09-05,-100,Compra en tienda
+105,2024-10-01,2500,Ingreso extra
+106,2024-11-20,3000,Ingreso mensual
+107,2024-12-25,0,Ingreso navideño
+108,2024-12-31,2000,Ingreso de fin de año
