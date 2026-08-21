@@ -124,7 +124,9 @@ public class BatchConfig {
             JdbcBatchItemWriter<Transaction> transactionWriter,
             CustomSkipPolicy customSkipPolicy,
             org.springframework.core.retry.RetryPolicy customRetryPolicy,
-            org.springframework.core.task.AsyncTaskExecutor batchTaskExecutor) {
+            org.springframework.core.task.AsyncTaskExecutor batchTaskExecutor,
+            PerformanceStepListener performanceStepListener,
+            LoggingSkipListener loggingSkipListener) {
 
         return new StepBuilder("transactionStep", jobRepository)
                 .<Transaction, Transaction>chunk(5)
@@ -136,6 +138,8 @@ public class BatchConfig {
                 .skipPolicy(customSkipPolicy)
                 .retryPolicy(customRetryPolicy)
                 .taskExecutor(batchTaskExecutor)
+                .listener((org.springframework.batch.core.listener.StepExecutionListener) performanceStepListener)
+                .listener((org.springframework.batch.core.listener.SkipListener<Object, Object>) loggingSkipListener)
                 .build();
     }
 
@@ -224,7 +228,9 @@ public class BatchConfig {
             JdbcBatchItemWriter<Interest> interestWriter,
             CustomSkipPolicy customSkipPolicy,
             org.springframework.core.retry.RetryPolicy customRetryPolicy,
-            org.springframework.core.task.AsyncTaskExecutor batchTaskExecutor) {
+            org.springframework.core.task.AsyncTaskExecutor batchTaskExecutor,
+            PerformanceStepListener performanceStepListener,
+            LoggingSkipListener loggingSkipListener) {
 
         return new StepBuilder("interestStep", jobRepository)
                 .<Interest, Interest>chunk(5)
@@ -236,6 +242,8 @@ public class BatchConfig {
                 .skipPolicy(customSkipPolicy)
                 .retryPolicy(customRetryPolicy)
                 .taskExecutor(batchTaskExecutor)
+                .listener((org.springframework.batch.core.listener.StepExecutionListener) performanceStepListener)
+                .listener((org.springframework.batch.core.listener.SkipListener<Object, Object>) loggingSkipListener)
                 .build();
     }
 
@@ -322,7 +330,9 @@ public class BatchConfig {
             JdbcBatchItemWriter<AnnualStatement> annualStatementWriter,
             CustomSkipPolicy customSkipPolicy,
             org.springframework.core.retry.RetryPolicy customRetryPolicy,
-            org.springframework.core.task.AsyncTaskExecutor batchTaskExecutor) {
+            org.springframework.core.task.AsyncTaskExecutor batchTaskExecutor,
+            PerformanceStepListener performanceStepListener,
+            LoggingSkipListener loggingSkipListener) {
 
         return new StepBuilder("annualStatementDetailStep", jobRepository)
                 .<AnnualStatement, AnnualStatement>chunk(5)
@@ -334,6 +344,8 @@ public class BatchConfig {
                 .skipPolicy(customSkipPolicy)
                 .retryPolicy(customRetryPolicy)
                 .taskExecutor(batchTaskExecutor)
+                .listener((org.springframework.batch.core.listener.StepExecutionListener) performanceStepListener)
+                .listener((org.springframework.batch.core.listener.SkipListener<Object, Object>) loggingSkipListener)
                 .build();
     }
 
