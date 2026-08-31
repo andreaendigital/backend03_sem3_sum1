@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 public class Interest {
 
+    private Long id; // clave subrogada (Opcion B), usada para particionar por rango
     private Long cuentaId;
     private String nombre;
     private BigDecimal saldo;
@@ -24,6 +25,14 @@ public class Interest {
         this.tipo = tipo;
         this.interesCalculado = BigDecimal.ZERO;
         this.saldoFinal = saldo;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Long getCuentaId() {

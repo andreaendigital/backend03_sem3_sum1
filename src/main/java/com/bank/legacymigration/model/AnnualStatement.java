@@ -9,7 +9,8 @@ public class AnnualStatement {
     private LocalDate fechaTransaccion;
     private BigDecimal monto;
     private String descripcion;
-    private String transaccion; // "ingreso" o "retiro", calculado según el signo del monto
+    private String transaccionOrigen; // valor crudo del CSV (deposito/retiro/compra/pago); informativo
+    private String transaccion;       // "ingreso" o "retiro", calculado según el signo del monto
 
     public AnnualStatement() {
     }
@@ -52,6 +53,14 @@ public class AnnualStatement {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
+    }
+
+    public String getTransaccionOrigen() {
+        return transaccionOrigen;
+    }
+
+    public void setTransaccionOrigen(String transaccionOrigen) {
+        this.transaccionOrigen = transaccionOrigen;
     }
 
     public String getTransaccion() {

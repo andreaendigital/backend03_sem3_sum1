@@ -47,11 +47,22 @@ public class TransactionProcessor implements ItemProcessor<Transaction, Transact
         }
 
         if (transaction.isAnomalia()) {
+            // Auditoria atomica de la anomalia (REQUIRES_NEW en DataErrorWriter),
+            // independiente de la transaccion del chunk.
             dataErrorWriter.save(new DataError(
                     "dailyTransactionJob",
                     transaction.toString(),
                     motivos.toString().trim()
             ));
+        }
+
+        // Filtrado de items irrecuperables: si el monto o la fecha son nulos,
+        // el registro no puede escribirse (monto null -> NPE en el writer;
+        // fecha null -> no hay clave de agregacion diaria valida). Se retorna
+        // null para que el ItemWriter NO reciba el item; la anomalia ya quedo
+        // auditada arriba. El Job continua con el resto de registros.
+        if (transaction.getMonto() == null || transaction.getFecha() == null) {
+            return null;
         }
 
         return transaction;

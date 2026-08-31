@@ -6,7 +6,6 @@ import com.bank.legacymigration.model.Transaction;
 import com.bank.legacymigration.processor.AnnualStatementProcessor;
 import com.bank.legacymigration.processor.InterestProcessor;
 import com.bank.legacymigration.processor.TransactionProcessor;
-import com.bank.legacymigration.config.AnnualStatementSummaryTasklet;
 
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.step.Step;
@@ -42,12 +41,7 @@ public class BatchConfig {
                     setTargetType(Transaction.class);
                     setCustomEditors(java.util.Map.of(
                             java.time.LocalDate.class,
-                            new java.beans.PropertyEditorSupport() {
-                                @Override
-                                public void setAsText(String text) {
-                                    setValue(java.time.LocalDate.parse(text));
-                                }
-                            }
+                            new FlexibleLocalDateEditor()
                     ));
                 }})
                 .build();
@@ -91,11 +85,16 @@ public class BatchConfig {
             double debito = 0;
             int anomalias = 0;
 
-            if ("credito".equalsIgnoreCase(transaction.getTipo())) {
+            // Null-check: un registro anomalo (monto vacio en el CSV) llega con
+            // monto null. Se suma 0 al credito/debito pero igual se cuenta como
+            // transaccion y su anomalia queda registrada, sin provocar NPE.
+            if (transaction.getMonto() != null
+                    && "credito".equalsIgnoreCase(transaction.getTipo())) {
                 credito = transaction.getMonto().doubleValue();
             }
 
-            if ("debito".equalsIgnoreCase(transaction.getTipo())) {
+            if (transaction.getMonto() != null
+                    && "debito".equalsIgnoreCase(transaction.getTipo())) {
                 debito = transaction.getMonto().doubleValue();
             }
 
@@ -181,6 +180,9 @@ public class BatchConfig {
 
         writer.setDataSource(dataSource);
 
+        // Opcion B: 'id' es AUTO_INCREMENT, cada fila del CSV es un registro propio.
+        // INSERT simple (sin ON DUPLICATE KEY) para persistir TODOS los registros,
+        // incluidos los cuenta_id repetidos.
         writer.setSql("""
                 INSERT INTO interests
                 (
@@ -201,13 +203,6 @@ public class BatchConfig {
                     :interesCalculado,
                     :saldoFinal
                 )
-                ON DUPLICATE KEY UPDATE
-                    nombre = VALUES(nombre),
-                    saldo = VALUES(saldo),
-                    edad = VALUES(edad),
-                    tipo = VALUES(tipo),
-                    interes_calculado = VALUES(interes_calculado),
-                    saldo_final = VALUES(saldo_final)
                 """);
 
         writer.setItemSqlParameterSourceProvider(
@@ -269,17 +264,16 @@ public class BatchConfig {
                 .resource(new ClassPathResource("cuentas_anuales.csv"))
                 .linesToSkip(1)
                 .delimited()
-                .names("cuentaId", "fechaTransaccion", "monto", "descripcion")
+                // El nuevo CSV trae 5 columnas: cuenta_id,fecha,transaccion,monto,descripcion.
+                // Se mapea 'transaccion' del origen a un campo transitorio (transaccionOrigen)
+                // para NO descuadrar el binding; el processor recalcula 'transaccion'
+                // (ingreso/retiro) segun el signo del monto.
+                .names("cuentaId", "fechaTransaccion", "transaccionOrigen", "monto", "descripcion")
                 .fieldSetMapper(new BeanWrapperFieldSetMapper<>() {{
                     setTargetType(AnnualStatement.class);
                     setCustomEditors(java.util.Map.of(
                             java.time.LocalDate.class,
-                            new java.beans.PropertyEditorSupport() {
-                                @Override
-                                public void setAsText(String text) {
-                                    setValue(java.time.LocalDate.parse(text));
-                                }
-                            }
+                            new FlexibleLocalDateEditor()
                     ));
                 }})
                 .build();

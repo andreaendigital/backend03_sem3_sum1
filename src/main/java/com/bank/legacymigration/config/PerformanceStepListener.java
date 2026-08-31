@@ -22,8 +22,13 @@ public class PerformanceStepListener implements StepExecutionListener {
 
     @Override
     public void beforeStep(StepExecution stepExecution) {
-        log.info("[PERFORMANCE] Iniciando step '{}' a las {}",
-                stepExecution.getStepName(), stepExecution.getStartTime());
+        // El nombre del hilo (batch-thread-N vs partition-worker-N) evidencia
+        // que modelo de concurrencia esta ejecutando el step, y en particiones
+        // permite distinguir cada worker corriendo en paralelo.
+        log.info("[PERFORMANCE] Iniciando step '{}' [hilo={}] a las {}",
+                stepExecution.getStepName(),
+                Thread.currentThread().getName(),
+                stepExecution.getStartTime());
     }
 
     @Override
@@ -34,13 +39,18 @@ public class PerformanceStepListener implements StepExecutionListener {
                 stepExecution.getEndTime() != null ? stepExecution.getEndTime() : java.time.LocalDateTime.now()
         );
 
-        log.info("[PERFORMANCE] Step '{}' finalizado en {} ms | leidos={} | escritos={} | saltados={} | reintentos={}",
+        // stepExecution es propio de cada particion (StepExecution independiente),
+        // por lo que estas metricas (leidos/escritos/saltados/reintentos) son
+        // AISLADAS por worker: reflejan solo la carga de esa particion.
+        log.info("[PERFORMANCE] Step '{}' [hilo={}] finalizado en {} ms | leidos={} | escritos={} | saltados={} | reintentos={} | exitStatus={}",
                 stepExecution.getStepName(),
+                Thread.currentThread().getName(),
                 duracion.toMillis(),
                 stepExecution.getReadCount(),
                 stepExecution.getWriteCount(),
                 stepExecution.getSkipCount(),
-                stepExecution.getRollbackCount());
+                stepExecution.getRollbackCount(),
+                stepExecution.getExitStatus().getExitCode());
 
         return stepExecution.getExitStatus();
     }

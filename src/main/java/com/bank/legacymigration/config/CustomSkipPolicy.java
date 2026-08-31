@@ -18,7 +18,11 @@ import org.springframework.validation.BindException;
 @Component
 public class CustomSkipPolicy implements SkipPolicy {
 
-    private static final int SKIP_LIMIT = 10;
+    // Limite de errores de formato tolerados por StepExecution. Los CSV legacy
+    // oficiales contienen decenas de fechas imposibles (ej. 2024-13-01), por lo
+    // que se eleva a 100 para permitir procesar el dataset completo demostrando
+    // resiliencia, sin dejar de fallar si la corrupcion fuese masiva/anomala.
+    private static final int SKIP_LIMIT = 100;
 
     @Override
     public boolean shouldSkip(Throwable t, long skipCount) throws SkipLimitExceededException {
