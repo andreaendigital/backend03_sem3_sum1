@@ -8,7 +8,7 @@ Datos de origen basados en: [github.com/KariVillagran/bank_legacy_data](https://
 
 Repositorio del proyecto Semana 2: [github.com/Catalina-cp/bank_legacymigration](https://github.com/Catalina-cp/bank_legacymigration)
 
-Repositorio del proyecto Semana 3 - Entrega Individual: _(agregar URL)_
+Repositorio del proyecto Semana 3 - Entrega Individual: [github.com/andreaendigital/backend03_sem3_sum1](https://github.com/andreaendigital/backend03_sem3_sum1)
 
 Autora Entrega Individual Semana 3: **Andrea Rosero**
 
@@ -441,10 +441,6 @@ SELECT * FROM annual_statement_summary;
 SELECT * FROM data_errors;
 SELECT COUNT(*) AS errores_omitidos FROM data_errors;
 ```
-
----
-
-
 
 ---
 
